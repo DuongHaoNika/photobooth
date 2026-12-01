@@ -48,6 +48,16 @@ const state = { layout: 0, color: 0, theme: 0, filter: 0, photos: [], selected: 
 const maxFileBytes = 20 * 1024 * 1024;
 const supportedFile = /\.(?:jpe?g|png|webp|avif|gif)$/i;
 const supportedType = /^image\/(?:jpeg|png|webp|avif|gif)$/i;
+const updateCamera = setupCamera({
+  remaining: () => Math.max(0, getCapacity() - state.photos.length),
+  isImporting: () => state.busy,
+  importPhoto: (file) => addFiles([file]),
+  chooseFile: () => fileInput.click(),
+  notifyFull: () => {
+    setStatus("upload-feedback", "Đã chụp ảnh và lấp đầy bố cục.");
+    thumbnailList.querySelector("li:last-child button")?.focus();
+  },
+});
 
 function icon(name) {
   return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name]}</svg>`;
@@ -152,8 +162,9 @@ function updateUploads() {
   const full = photos.length >= capacity;
   get("photo-count").textContent = `${photos.length} / ${capacity} ảnh`;
   dropZone.disabled = state.busy || full;
-  dropZone.querySelector("strong").textContent = state.busy ? "Đang mở ảnh…" : full ? "Đã đủ ảnh cho bố cục này" : "Chọn ảnh từ thiết bị";
-  dropZone.lastElementChild.textContent = full ? "Đổi bố cục hoặc xóa một ảnh để thêm ảnh" : "hoặc kéo thả vào đây";
+  dropZone.querySelector("strong").textContent = state.busy ? "Đang mở ảnh…" : "Tải ảnh lên";
+  setStatus("source-note", full ? "Đổi bố cục hoặc xóa một ảnh để thêm ảnh." : "");
+  updateCamera();
   get("upload-note").textContent = hiddenCount ? `${hiddenCount} ảnh đang ẩn. Chọn bố cục nhiều ô hơn để dùng lại.` : "JPG, PNG, WebP, AVIF, GIF · tối đa 20 MB/ảnh";
   get("uploaded-panel").hidden = !photos.length;
 
@@ -240,7 +251,7 @@ function loadImage(url) {
 }
 
 async function addFiles(fileList) {
-  if (state.busy || !fileList.length || state.photos.length >= getCapacity()) return;
+  if (state.busy || !fileList.length || state.photos.length >= getCapacity()) return 0;
   state.busy = true;
   setStatus("upload-feedback", "");
   setStatus("download-feedback", "");
@@ -290,6 +301,7 @@ async function addFiles(fileList) {
   if (outcomes.broken) messages.push(`Không mở được ${outcomes.broken} tệp ảnh.`);
   if (outcomes.overflow) messages.push(`${outcomes.overflow} tệp chưa được thêm vì hết ô trống.`);
   setStatus("upload-feedback", messages.join(" "));
+  return imported;
 }
 
 dropZone.addEventListener("click", () => fileInput.click());

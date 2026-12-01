@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="styles.css">
   <script src="frames.js" defer></script>
   <script src="filters.js" defer></script>
+  <script src="camera.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
@@ -36,15 +37,22 @@
         </section>
 
         <section class="setting" aria-labelledby="upload-title">
-          <div class="section-heading"><span class="section-icon" data-icon="image"></span><h2 id="upload-title">Tải ảnh lên</h2><span class="count" id="photo-count">0 / 4 ảnh</span></div>
-          <button class="drop-zone" id="drop-zone" type="button">
-            <span class="upload-icon" data-icon="upload"></span>
-            <strong>Chọn ảnh từ thiết bị</strong>
-            <span>hoặc kéo thả vào đây</span>
-          </button>
+          <div class="section-heading"><span class="section-icon" data-icon="image"></span><h2 id="upload-title">Thêm ảnh</h2><span class="count" id="photo-count">0 / 4 ảnh</span></div>
+          <div class="photo-sources">
+            <button class="drop-zone" id="drop-zone" type="button">
+              <span class="upload-icon" data-icon="upload"></span>
+              <strong>Tải ảnh lên</strong>
+              <span>hoặc kéo thả</span>
+            </button>
+            <button class="camera-source" id="camera-open" type="button" aria-haspopup="dialog" aria-controls="camera-dialog">
+              <span class="upload-icon" data-icon="camera"></span>
+              <strong>Chụp bằng camera</strong>
+            </button>
+          </div>
           <input id="file-input" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif,.jpg,.jpeg,.png,.webp,.avif,.gif" multiple hidden>
+          <p id="source-note" class="upload-note" hidden></p>
           <div id="uploaded-panel" class="uploaded-panel" hidden>
-            <ol class="thumbnails" id="thumbnails" aria-label="Ảnh đã tải"></ol>
+            <ol class="thumbnails" id="thumbnails" aria-label="Ảnh đã thêm"></ol>
             <div class="photo-actions" id="photo-actions" hidden>
               <button class="mini-button" id="move-back" type="button">Lùi vị trí</button>
               <button class="mini-button" id="move-next" type="button">Tiến vị trí</button>
@@ -108,8 +116,27 @@
 
   <dialog class="help-dialog" id="help-dialog" aria-labelledby="help-title">
     <div class="dialog-top"><h2 id="help-title">Tạo ảnh photobooth</h2><form method="dialog"><button type="submit" class="dialog-close" aria-label="Đóng hướng dẫn" data-icon="close"></button></form></div>
-    <ol><li>Chọn bố cục từ 3 đến 9 ô ảnh.</li><li>Chọn hoặc kéo thả ảnh. Chọn một ảnh nhỏ bên dưới để đổi vị trí hoặc xóa.</li><li>Kéo từng ảnh trong bản xem trước để căn. Chọn <strong>Vừa toàn ảnh</strong> nếu muốn giữ trọn ảnh trong ô.</li><li>Tùy chỉnh khung, chữ và bộ lọc rồi nhấn <strong>Tải ảnh PNG</strong>. Bạn có thể tải cả khi còn ô trống.</li></ol>
+    <ol><li>Chọn bố cục từ 3 đến 9 ô ảnh.</li><li>Tải ảnh từ thiết bị, kéo thả hoặc chụp bằng camera. Chọn một ảnh nhỏ bên dưới để đổi vị trí hoặc xóa.</li><li>Kéo từng ảnh trong bản xem trước để căn. Chọn <strong>Vừa toàn ảnh</strong> nếu muốn giữ trọn ảnh trong ô.</li><li>Tùy chỉnh khung, chữ và bộ lọc rồi nhấn <strong>Tải ảnh PNG</strong>. Bạn có thể tải cả khi còn ô trống.</li></ol>
     <p>Khi chưa thêm ảnh, khung hiển thị bộ ảnh mẫu.</p>
+  </dialog>
+
+  <dialog class="camera-dialog" id="camera-dialog" aria-labelledby="camera-title">
+    <div class="dialog-top camera-header">
+      <div><h2 id="camera-title">Chụp bằng camera</h2><p id="camera-remaining" class="camera-remaining"></p></div>
+      <button type="button" class="dialog-close" id="camera-close" aria-label="Đóng camera" data-icon="close"></button>
+    </div>
+    <div class="camera-stage">
+      <video id="camera-video" autoplay playsinline muted aria-label="Hình ảnh trực tiếp từ camera"></video>
+      <p class="camera-placeholder" id="camera-placeholder" aria-live="polite">Đang mở camera…</p>
+    </div>
+    <p class="camera-status" id="camera-status" role="status" aria-live="polite"></p>
+    <div class="camera-actions">
+      <button type="button" class="download" id="camera-capture" disabled><span data-icon="camera"></span> Chụp ảnh</button>
+      <button type="button" class="mini-button" id="camera-switch" hidden>Đổi camera</button>
+      <button type="button" class="mini-button" id="camera-retry" hidden>Thử lại</button>
+      <button type="button" class="mini-button" id="camera-upload" hidden>Tải ảnh lên</button>
+      <button type="button" class="mini-button camera-done" id="camera-done">Xong</button>
+    </div>
   </dialog>
 </body>
 </html>
