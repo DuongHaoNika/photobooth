@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fbf7f3">
+  <meta name="description" content="Chọn khung, ghép ảnh và tải về một tấm photobooth của riêng bạn.">
+  <title>Chụp! · Photobooth Studio</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+  <script src="frames.js" defer></script>
+  <script src="filters.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#top" aria-label="Chụp! Về đầu trang"><span class="brand-mark" data-icon="camera"></span><span>chụp<span class="brand-bang">!</span></span></a>
+      <button type="button" class="help-button" id="help-open"><span data-icon="help"></span> Hướng dẫn</button>
+    </div>
+  </header>
+
+  <main class="page" id="top">
+    <section class="intro" aria-labelledby="page-title">
+      <p class="eyebrow"><span></span> STUDIO ẢNH KỸ THUẬT SỐ</p>
+      <h1 id="page-title">Photobooth<span>.</span></h1>
+      <p class="intro-copy">Vài tấm ảnh, một chút cá tính. Ghép lại thành tấm photobooth của riêng bạn.</p>
+      <div class="intro-art" aria-hidden="true"><span>✦</span><span>✦</span><span>✧</span></div>
+    </section>
+
+    <div class="studio" id="studio">
+      <aside class="settings" aria-label="Tùy chỉnh ảnh photobooth">
+        <section class="setting" aria-labelledby="layout-title">
+          <div class="section-heading"><span class="section-icon" data-icon="layout"></span><h2 id="layout-title">Chọn bố cục</h2></div>
+          <div class="layouts" id="layouts" role="group" aria-label="Bố cục ảnh"></div>
+        </section>
+
+        <section class="setting" aria-labelledby="upload-title">
+          <div class="section-heading"><span class="section-icon" data-icon="image"></span><h2 id="upload-title">Tải ảnh lên</h2><span class="count" id="photo-count">0 / 4 ảnh</span></div>
+          <button class="drop-zone" id="drop-zone" type="button">
+            <span class="upload-icon" data-icon="upload"></span>
+            <strong>Chọn ảnh từ thiết bị</strong>
+            <span>hoặc kéo thả vào đây</span>
+          </button>
+          <input id="file-input" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif,.jpg,.jpeg,.png,.webp,.avif,.gif" multiple hidden>
+          <div id="uploaded-panel" class="uploaded-panel" hidden>
+            <ol class="thumbnails" id="thumbnails" aria-label="Ảnh đã tải"></ol>
+            <div class="photo-actions" id="photo-actions" hidden>
+              <button class="mini-button" id="move-back" type="button">Lùi vị trí</button>
+              <button class="mini-button" id="move-next" type="button">Tiến vị trí</button>
+              <button class="mini-button remove-button" id="remove-photo" type="button">Xóa ảnh</button>
+            </div>
+          </div>
+          <p id="upload-note" class="upload-note">JPG, PNG, WebP, AVIF, GIF · tối đa 20 MB/ảnh</p>
+          <p class="feedback" id="upload-feedback" role="status" aria-live="polite" hidden></p>
+        </section>
+
+      </aside>
+
+      <section class="preview" aria-labelledby="preview-title" id="preview">
+        <div class="preview-header">
+          <div class="section-heading"><span class="section-icon" data-icon="eye"></span><h2 id="preview-title">Xem trước</h2></div>
+          <span id="preview-mode" class="preview-mode">Ảnh mẫu</span>
+        </div>
+        <div class="stage" id="stage">
+          <span class="stage-corner corner-top" aria-hidden="true">+</span>
+          <span class="stage-corner corner-bottom" aria-hidden="true">+</span>
+          <div class="stage-star" aria-hidden="true">✦<span>✧</span></div>
+          <div class="print-stack" id="print-stack">
+            <canvas id="preview-canvas" role="img" aria-label="Xem trước ảnh photobooth"></canvas>
+            <div id="crop-slots" class="crop-slots" role="group" aria-label="Chọn ảnh để căn trong khung"></div>
+          </div>
+          <span class="stage-star star-bottom" aria-hidden="true">✧</span>
+        </div>
+        <div class="crop-editor" id="crop-editor" hidden>
+          <div class="crop-header"><h3 id="crop-title">Căn ảnh</h3><p id="crop-hint">Kéo ảnh trong ô hoặc dùng các phím mũi tên.</p></div>
+          <div class="crop-tools" id="crop-tools" hidden>
+            <div class="fit-options" role="group" aria-label="Cách đặt ảnh vào ô">
+              <button type="button" class="mini-button" id="fit-cover" aria-pressed="true">Lấp đầy ô</button>
+              <button type="button" class="mini-button" id="fit-contain" aria-pressed="false">Vừa toàn ảnh</button>
+            </div>
+            <div class="zoom-control"><label for="photo-zoom">Phóng to</label><input type="range" id="photo-zoom" min="100" max="300" value="100" step="1"><output id="zoom-value" for="photo-zoom">100%</output></div>
+            <button type="button" class="mini-button" id="reset-crop">Đặt lại</button>
+          </div>
+        </div>
+        <div class="preview-footer">
+          <div class="output-meta"><span class="output-icon" data-icon="file"></span><div><strong>Ảnh photobooth</strong><span id="output-details">PNG · 1500 × 1680 px</span></div></div>
+          <button type="button" class="download" id="download" disabled><span data-icon="download"></span> <span id="download-label">Tải ảnh PNG</span></button>
+        </div>
+        <p id="download-feedback" class="feedback download-feedback" role="status" hidden></p>
+      </section>
+
+      <section class="settings setting style-setting" aria-labelledby="style-title">
+        <div class="section-heading"><span class="section-icon" data-icon="palette"></span><h2 id="style-title">Tùy chỉnh khung</h2><a class="preview-jump" href="#preview">Xem trước</a></div>
+        <p class="field-label" id="color-label">Màu khung</p>
+        <div class="swatches" id="swatches" role="group" aria-labelledby="color-label"></div>
+        <p class="field-label" id="theme-label">Phong cách khung</p>
+        <div class="theme-gallery" id="themes" role="group" aria-labelledby="theme-label"></div>
+        <label class="field-label" for="caption">Chữ trên khung</label>
+        <input class="caption" id="caption" type="text" maxlength="40" value="một ngày thật vui!" placeholder="Viết lời nhắn của bạn…">
+        <p class="field-label" id="filter-label">Bộ lọc ảnh</p>
+        <div class="filter-gallery" id="filters" role="group" aria-labelledby="filter-label"></div>
+      </section>
+    </div>
+
+    <footer class="site-footer"><span class="footer-brand">chụp<span>!</span></span><p><span data-icon="lock"></span> Ảnh của bạn được xử lý trên thiết bị.</p></footer>
+  </main>
+
+  <dialog class="help-dialog" id="help-dialog" aria-labelledby="help-title">
+    <div class="dialog-top"><h2 id="help-title">Tạo ảnh photobooth</h2><form method="dialog"><button type="submit" class="dialog-close" aria-label="Đóng hướng dẫn" data-icon="close"></button></form></div>
+    <ol><li>Chọn bố cục từ 3 đến 9 ô ảnh.</li><li>Chọn hoặc kéo thả ảnh. Chọn một ảnh nhỏ bên dưới để đổi vị trí hoặc xóa.</li><li>Kéo từng ảnh trong bản xem trước để căn. Chọn <strong>Vừa toàn ảnh</strong> nếu muốn giữ trọn ảnh trong ô.</li><li>Tùy chỉnh khung, chữ và bộ lọc rồi nhấn <strong>Tải ảnh PNG</strong>. Bạn có thể tải cả khi còn ô trống.</li></ol>
+    <p>Khi chưa thêm ảnh, khung hiển thị bộ ảnh mẫu.</p>
+  </dialog>
+</body>
+</html>
