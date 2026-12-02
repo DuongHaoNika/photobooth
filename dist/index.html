@@ -69,7 +69,7 @@
       <section class="preview" aria-labelledby="preview-title" id="preview">
         <div class="preview-header">
           <div class="section-heading"><span class="section-icon" data-icon="eye"></span><h2 id="preview-title">Xem trước</h2></div>
-          <span id="preview-mode" class="preview-mode">Ảnh mẫu</span>
+          <div class="preview-actions"><a class="preview-filter-link" href="#filter-settings">Bộ lọc</a><span id="preview-mode" class="preview-mode">Ảnh mẫu</span></div>
         </div>
         <div class="stage" id="stage">
           <span class="stage-corner corner-top" aria-hidden="true">+</span>
@@ -109,8 +109,21 @@
         <div class="theme-gallery" id="themes" role="group" aria-labelledby="theme-label"></div>
         <label class="field-label" for="caption">Chữ trên khung</label>
         <input class="caption" id="caption" type="text" maxlength="40" value="một ngày thật vui!" placeholder="Viết lời nhắn của bạn…">
-        <p class="field-label" id="filter-label">Bộ lọc ảnh</p>
-        <div class="filter-gallery" id="filters" role="group" aria-labelledby="filter-label"></div>
+        <section class="filter-settings" id="filter-settings" aria-labelledby="filter-title">
+          <div class="filter-header">
+            <h3 id="filter-title">Bộ lọc ảnh</h3>
+            <button type="button" class="mini-button" id="reset-filter" disabled>Về ảnh gốc</button>
+          </div>
+          <div class="filter-strength">
+            <label for="filter-strength">Cường độ</label>
+            <input id="filter-strength" type="range" min="0" max="100" value="100" step="1" disabled>
+            <output id="filter-strength-value" for="filter-strength">100%</output>
+          </div>
+          <p class="field-label" id="advanced-filter-label">Nâng cao</p>
+          <div class="filter-gallery" id="advanced-filters" role="group" aria-labelledby="advanced-filter-label"></div>
+          <p class="field-label" id="filter-label">Cơ bản</p>
+          <div class="filter-gallery" id="filters" role="group" aria-labelledby="filter-label"></div>
+        </section>
       </section>
     </div>
 

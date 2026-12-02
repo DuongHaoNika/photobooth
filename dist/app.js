@@ -44,7 +44,8 @@ const fileInput = get("file-input");
 const thumbnailList = get("thumbnails");
 const download = get("download");
 const caption = get("caption");
-const state = { layout: 0, color: 0, theme: 0, stripTheme: -1, stripColor: -1, customCaption: false, filter: 0, photos: [], selected: null, demo: null, busy: false, exporting: false };
+const filterStrength = get("filter-strength");
+const state = { layout: 0, color: 0, theme: 0, stripTheme: -1, stripColor: -1, customCaption: false, filter: 0, strength: 100, photos: [], selected: null, demo: null, busy: false, exporting: false };
 const maxFileBytes = 20 * 1024 * 1024;
 const supportedFile = /\.(?:jpe?g|png|webp|avif|gif)$/i;
 const supportedType = /^image\/(?:jpeg|png|webp|avif|gif)$/i;
@@ -65,7 +66,7 @@ function icon(name) {
 
 document.querySelectorAll("[data-icon]").forEach((element) => { element.innerHTML = icon(element.dataset.icon); });
 
-function makeOptions(id, options, className, field, configure) {
+function makeOptions(id, options, className, field, configure, offset = 0) {
   const group = get(id);
   options.forEach((option, index) => {
     const button = document.createElement("button");
@@ -73,8 +74,8 @@ function makeOptions(id, options, className, field, configure) {
     button.className = className;
     button.textContent = option.label;
     configure(button, option);
-    button.addEventListener("click", () => selectOption(field, index));
-    button.setAttribute("aria-pressed", index === state[field]);
+    button.addEventListener("click", () => selectOption(field, index + offset));
+    button.setAttribute("aria-pressed", index + offset === state[field]);
     group.append(button);
   });
 }
@@ -88,12 +89,15 @@ function syncChoiceButtons() {
   for (const [id, selected] of [
     ["layouts", state.layout], ["themes", strip ? -1 : state.theme], ["strip-themes", state.stripTheme],
     ["swatches", strip ? state.stripColor : state.color], ["filters", state.filter],
+    ["advanced-filters", state.filter - photoFilters.length],
   ]) {
     get(id).querySelectorAll("button").forEach((button, index) => button.setAttribute("aria-pressed", index === selected));
   }
   const original = get("strip-original-color");
   original.hidden = !strip;
   original.setAttribute("aria-pressed", state.stripColor === -1);
+  filterStrength.disabled = state.filter === 0;
+  get("reset-filter").disabled = state.filter === 0;
 }
 
 function selectOption(field, index) {
@@ -104,6 +108,7 @@ function selectOption(field, index) {
     state[field] = index;
     if (field === "color") updateFrameSamples();
   }
+  if (field === "filter" && index === 0) setFilterStrength(100);
 
   if (field === "stripTheme") {
     state.layout = layouts.findIndex((layout) => layout.id === "1x4");
@@ -157,7 +162,20 @@ function addSample(button, width, height) {
 makeOptions("themes", frameThemes, "theme-card", "theme", (button) => addSample(button, 86, 78));
 makeOptions("strip-themes", stripThemes, "theme-card strip-card", "stripTheme", (button) => addSample(button, 112, 336));
 makeOptions("filters", photoFilters, "filter-card", "filter", (button) => addSample(button, 100, 72));
+makeOptions("advanced-filters", advancedPhotoFilters, "filter-card", "filter", (button) => addSample(button, 120, 78), photoFilters.length);
 get("strip-original-color").addEventListener("click", () => { if (activeStrip()) selectOption("color", -1); });
+get("reset-filter").addEventListener("click", () => selectOption("filter", 0));
+filterStrength.addEventListener("input", () => {
+  setFilterStrength(Number(filterStrength.value));
+  clearExportStatus();
+  requestPreview();
+});
+
+function setFilterStrength(value) {
+  state.strength = value;
+  filterStrength.value = value;
+  get("filter-strength-value").textContent = `${value}%`;
+}
 
 function updateFrameSamples() {
   get("themes").querySelectorAll("canvas").forEach((sample, index) => paintFrameSample(sample, frameThemes[index], colors[state.color]));
@@ -193,7 +211,8 @@ function updateFilterSamples() {
   if (!image || image === filterSampleSource) return;
   filterSampleSource = image;
   const source = state.photos.length ? [0, 0, image.naturalWidth, image.naturalHeight] : sampleSource(image, 0);
-  get("filters").querySelectorAll("canvas").forEach((sample, index) => {
+  const samples = [...get("filters").querySelectorAll("canvas"), ...get("advanced-filters").querySelectorAll("canvas")];
+  samples.forEach((sample, index) => {
     const { width, height } = sample;
     const cell = { x: 0, y: 0, width, height };
     const context = sample.getContext("2d");
@@ -590,7 +609,7 @@ function render(target, showGuides) {
       const photo = uploaded?.image ?? sample;
       const source = uploaded ? photoSource(photo) : sampleSource(photo, index);
       const { destination } = photoPlacement(source, cell, uploaded?.crop);
-      paintFilteredPhoto(context, state.filter, photo, source, destination, cell);
+      paintFilteredPhoto(context, state.filter, photo, source, destination, cell, state.strength);
     } else if (showGuides) {
       context.fillStyle = strip ? "#3b3850" : ink;
       context.globalAlpha = .85;

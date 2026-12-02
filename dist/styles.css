@@ -100,11 +100,19 @@ svg { width: 1.15rem; height: 1.15rem; display: block; }
 .strip-card { padding: 7px 3px 6px; gap: 6px; }
 .strip-card canvas { width: 48px; height: 144px; border-radius: 3px; box-shadow: 0 0 0 1px var(--line); }
 .filter-card canvas { width: 100%; aspect-ratio: 1.65; border-radius: 5px; object-fit: cover; background: #eddfdd; }
+.filter-settings { margin-top: 17px; padding-top: 13px; border-top: 1px solid var(--line); scroll-margin-top: 16px; }
+.filter-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.filter-header h3 { margin: 0; font-size: 1rem; }
+.filter-strength { display: grid; grid-template-columns: auto minmax(0, 1fr) 4.5ch; align-items: center; gap: 9px; margin: 8px 0 12px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 8px; color: var(--muted); font-size: .85rem; font-weight: 650; }
+.filter-strength input { min-width: 0; width: 100%; min-height: 28px; margin: 0; accent-color: var(--red); }
+.filter-strength output { text-align: right; font-variant-numeric: tabular-nums; }
 .theme-card:hover, .filter-card:hover { border-color: #de9aa5; }
 .theme-card[aria-pressed="true"], .filter-card[aria-pressed="true"], .mini-button[aria-pressed="true"] { background: var(--rose); color: var(--dark-red); border-color: #d24b61; }
 
 .preview { grid-area: preview; overflow: hidden; scroll-margin-top: 12px; }
 .preview-header, .preview-footer { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 13px 17px; }
+.preview-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.preview-filter-link { color: var(--dark-red); font-weight: 700; font-size: .82rem; text-underline-offset: 3px; }
 .preview-mode { background: var(--rose); color: var(--dark-red); border-radius: 100px; padding: 4px 10px; font-size: .75rem; font-weight: 750; }
 .stage { position: relative; isolation: isolate; display: grid; place-items: center; height: 489px; overflow: hidden; background-color: #f7e9e7; background-image: radial-gradient(#d6959b6e 1px, transparent 1px), radial-gradient(ellipse, #fdeeee, transparent 75%); background-size: 19px 19px, auto; border-block: 1px solid #f0d9d7; }
 .stage-corner { position: absolute; color: #b7616b; font: 400 1.4rem/1 ui-monospace, monospace; }
