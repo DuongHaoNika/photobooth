@@ -1,10 +1,10 @@
 "use strict";
 
 const stripThemes = [
-  { id: "besties", label: "Bạn thân", caption: "Bạn thân của mình", background: "#ffd3d5", ink: "#9c2728", accent: "#fff4eb", fill: "#fff7f4", edge: "#ad3935", shapes: ["bear", "cloud", "heart", "soft"], top: .09, side: .08, gap: .11, footer: .23 },
-  { id: "blue-check", label: "Ca-rô xanh", caption: "Những ngày xanh", background: "#a8d1ef", ink: "#1c3659", accent: "#f3fbff", fill: "#f6fbff", shapes: ["oval"], top: .075, side: .105, gap: .065, footer: .14 },
-  { id: "blue-bear", label: "Gấu xanh", caption: "Gửi bạn một cái ôm", background: "#fbfaf8", ink: "#34528c", accent: "#a4caff", fill: "#dce6f0", shapes: ["bear"], top: .095, side: .13, gap: .105, footer: .30 },
-  { id: "film-doodle", label: "Film doodle", caption: "Khoảnh khắc nhỏ", background: "#09090c", ink: "#f8f8f8", accent: "#9decd8", fill: "#cdd0d6", shapes: ["square"], top: .066, side: .075, gap: .064, footer: .19 },
+  { id: "besties", label: "Bạn thân", caption: "Best friends", background: "#ffd3d5", ink: "#9c2728", accent: "#fff4eb", fill: "#fff7f4", edge: "#ad3935", shapes: ["bear", "cloud", "heart", "soft"], top: .09, side: .08, gap: .11, footer: .23 },
+  { id: "blue-check", label: "Ca-rô xanh", caption: "Blue days", background: "#a8d1ef", ink: "#1c3659", accent: "#f3fbff", fill: "#f6fbff", shapes: ["oval"], top: .075, side: .105, gap: .065, footer: .14 },
+  { id: "blue-bear", label: "Gấu xanh", caption: "Bear hugs", background: "#fbfaf8", ink: "#34528c", accent: "#a4caff", fill: "#dce6f0", shapes: ["bear"], top: .095, side: .13, gap: .105, footer: .30 },
+  { id: "film-doodle", label: "Film doodle", caption: "Little moments", background: "#09090c", ink: "#f8f8f8", accent: "#9decd8", fill: "#cdd0d6", shapes: ["square"], top: .066, side: .075, gap: .064, footer: .19 },
   { id: "neon-birthday", label: "Sinh nhật neon", caption: "Happy birthday!", background: "#086ba3", ink: "#daf4ff", accent: "#3cd4ff", fill: "#ecf6fd", edge: "#071c2a", shapes: ["bear", "cloud", "clover", "heart"], top: .102, side: .08, gap: .093, footer: .27 },
   { id: "lucky-day", label: "Ngày may mắn", caption: "Lucky day!", background: "#c9dc84", ink: "#314918", accent: "#e384ab", fill: "#f9f9e9", shapes: ["bear", "heart", "clover", "oval"], top: .43, side: .112, gap: .059, footer: .18 },
 ];
