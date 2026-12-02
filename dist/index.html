@@ -9,6 +9,7 @@
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="styles.css">
   <script src="frames.js" defer></script>
+  <script src="strip-frames.js" defer></script>
   <script src="filters.js" defer></script>
   <script src="camera.js" defer></script>
   <script src="app.js" defer></script>
@@ -100,7 +101,9 @@
 
       <section class="settings setting style-setting" aria-labelledby="style-title">
         <div class="section-heading"><span class="section-icon" data-icon="palette"></span><h2 id="style-title">Tùy chỉnh khung</h2><a class="preview-jump" href="#preview">Xem trước</a></div>
-        <p class="field-label" id="color-label">Màu khung</p>
+        <p class="field-label" id="strip-label">Mẫu dải ảnh 1 × 4</p>
+        <div class="theme-gallery" id="strip-themes" role="group" aria-labelledby="strip-label"></div>
+        <div class="color-heading"><p class="field-label" id="color-label">Màu khung</p><button type="button" class="mini-button" id="strip-original-color" aria-pressed="true" hidden>Màu gốc của mẫu</button></div>
         <div class="swatches" id="swatches" role="group" aria-labelledby="color-label"></div>
         <p class="field-label" id="theme-label">Phong cách khung</p>
         <div class="theme-gallery" id="themes" role="group" aria-labelledby="theme-label"></div>

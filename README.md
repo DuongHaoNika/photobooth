@@ -12,6 +12,7 @@ python -m http.server 8080 --bind 127.0.0.1 --directory dist
 - Chọn hoặc kéo thả ảnh JPG, PNG, WebP, AVIF hay GIF, tối đa 20 MB mỗi ảnh. Ảnh động được ghép thành ảnh tĩnh. Chọn ảnh thu nhỏ để đổi thứ tự hoặc xóa ảnh. Ảnh thừa sẽ xuất hiện lại khi chuyển sang bố cục lớn hơn.
 - Chọn **Chụp bằng camera** để thêm ảnh trực tiếp vào các ô trống. Khi trình duyệt hỏi, hãy cho phép dùng camera. Trên thiết bị có nhiều camera, nút **Đổi camera** sẽ hiện trong cửa sổ chụp. Dùng HTTPS hoặc localhost nếu trình duyệt giới hạn camera khi mở tệp trực tiếp.
 - Chọn 1 trong 9 kiểu khung, 8 bảng màu và 12 bộ lọc có hình xem trước. Có thể đổi lời nhắn trên khung.
+- Mục **Mẫu dải ảnh 1 × 4** có 6 thiết kế với hình ô ảnh và họa tiết riêng. Chọn một mẫu sẽ áp dụng dải 4 ảnh, màu gốc và lời nhắn gợi ý. Có thể đổi lại màu, sửa lời nhắn và xuất PNG 900 × 2700 px.
 - Kéo từng ảnh trong bản xem trước để căn ảnh trong ô. Chọn một ảnh để chuyển giữa **Lấp đầy ô** và **Vừa toàn ảnh**, chỉnh mức phóng to hoặc đặt lại. Có thể dùng phím mũi tên khi ảnh đang được chọn.
 - Khung có thể xuất PNG ngay cả khi còn ô trống. Ảnh và thiết lập nằm trong phiên làm việc hiện tại.
 

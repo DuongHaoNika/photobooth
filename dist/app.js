@@ -44,7 +44,7 @@ const fileInput = get("file-input");
 const thumbnailList = get("thumbnails");
 const download = get("download");
 const caption = get("caption");
-const state = { layout: 0, color: 0, theme: 0, filter: 0, photos: [], selected: null, demo: null, busy: false, exporting: false };
+const state = { layout: 0, color: 0, theme: 0, stripTheme: -1, stripColor: -1, customCaption: false, filter: 0, photos: [], selected: null, demo: null, busy: false, exporting: false };
 const maxFileBytes = 20 * 1024 * 1024;
 const supportedFile = /\.(?:jpe?g|png|webp|avif|gif)$/i;
 const supportedType = /^image\/(?:jpeg|png|webp|avif|gif)$/i;
@@ -73,22 +73,58 @@ function makeOptions(id, options, className, field, configure) {
     button.className = className;
     button.textContent = option.label;
     configure(button, option);
-    button.addEventListener("click", () => {
-      state[field] = index;
-      if (field === "layout") {
-        state.selected = null;
-        setStatus("upload-feedback", "");
-        updateUploads();
-      }
-      if (field === "color") updateFrameSamples();
-      if (field === "theme") updateCropEditor();
-      setStatus("download-feedback", "");
-      group.querySelectorAll("button").forEach((item, position) => item.setAttribute("aria-pressed", position === index));
-      requestPreview();
-    });
+    button.addEventListener("click", () => selectOption(field, index));
     button.setAttribute("aria-pressed", index === state[field]);
     group.append(button);
   });
+}
+
+function activeStrip() {
+  return stripThemes[state.stripTheme];
+}
+
+function syncChoiceButtons() {
+  const strip = activeStrip();
+  for (const [id, selected] of [
+    ["layouts", state.layout], ["themes", strip ? -1 : state.theme], ["strip-themes", state.stripTheme],
+    ["swatches", strip ? state.stripColor : state.color], ["filters", state.filter],
+  ]) {
+    get(id).querySelectorAll("button").forEach((button, index) => button.setAttribute("aria-pressed", index === selected));
+  }
+  const original = get("strip-original-color");
+  original.hidden = !strip;
+  original.setAttribute("aria-pressed", state.stripColor === -1);
+}
+
+function selectOption(field, index) {
+  const previousStrip = state.stripTheme;
+  if (field === "color" && activeStrip()) {
+    state.stripColor = index;
+  } else {
+    state[field] = index;
+    if (field === "color") updateFrameSamples();
+  }
+
+  if (field === "stripTheme") {
+    state.layout = layouts.findIndex((layout) => layout.id === "1x4");
+    if (previousStrip !== index) state.stripColor = -1;
+  } else if (field === "theme" || (field === "layout" && layouts[index].id !== "1x4")) {
+    state.stripTheme = -1;
+  }
+
+  if (previousStrip !== state.stripTheme && !state.customCaption) {
+    caption.value = activeStrip()?.caption ?? caption.defaultValue;
+  }
+  if (field === "layout" || field === "stripTheme" || previousStrip !== state.stripTheme) {
+    state.selected = null;
+    setStatus("upload-feedback", "");
+    updateUploads();
+  } else if (field === "theme") {
+    updateCropEditor();
+  }
+  syncChoiceButtons();
+  clearExportStatus();
+  requestPreview();
 }
 
 makeOptions("layouts", layouts, "layout", "layout", (button, layout) => {
@@ -119,10 +155,36 @@ function addSample(button, width, height) {
 }
 
 makeOptions("themes", frameThemes, "theme-card", "theme", (button) => addSample(button, 86, 78));
+makeOptions("strip-themes", stripThemes, "theme-card strip-card", "stripTheme", (button) => addSample(button, 112, 336));
 makeOptions("filters", photoFilters, "filter-card", "filter", (button) => addSample(button, 100, 72));
+get("strip-original-color").addEventListener("click", () => { if (activeStrip()) selectOption("color", -1); });
 
 function updateFrameSamples() {
   get("themes").querySelectorAll("canvas").forEach((sample, index) => paintFrameSample(sample, frameThemes[index], colors[state.color]));
+}
+
+function updateStripSamples() {
+  get("strip-themes").querySelectorAll("canvas").forEach((sample, index) => {
+    const theme = stripThemes[index];
+    const geometry = stripGeometry(theme);
+    const context = sample.getContext("2d");
+    context.setTransform(sample.width / geometry.width, 0, 0, sample.height / geometry.height, 0, 0);
+    stripPaper(context, theme, geometry, theme);
+    geometry.cells.forEach((cell, position) => {
+      const path = stripCellPath(theme, cell, position);
+      context.fillStyle = theme.fill;
+      context.fill(path);
+      if (state.demo) {
+        const source = sampleSource(state.demo, position);
+        context.save();
+        context.clip(path);
+        context.drawImage(state.demo, ...source, ...photoPlacement(source, cell).destination);
+        context.restore();
+      }
+      strokeStripCell(context, theme, path);
+    });
+    stripArt(context, theme, geometry, theme, theme.caption);
+  });
 }
 
 let filterSampleSource = null;
@@ -210,6 +272,7 @@ function updatePhotoActions() {
     button.setAttribute("aria-pressed", Number(button.dataset.photoIndex) === state.selected);
   });
   updateCropEditor();
+  if (activeStrip()) requestPreview();
 }
 
 function movePhoto(step) {
@@ -334,6 +397,8 @@ document.addEventListener("drop", (event) => {
 });
 
 function frameGeometry(layout) {
+  const stripTheme = activeStrip();
+  if (stripTheme && layout.id === "1x4") return stripGeometry(stripTheme);
   const { width, height, columns, rows } = layout;
   const strip = columns === 1;
   const padding = Math.round(width * (strip ? .066 : .045));
@@ -459,7 +524,8 @@ function updateCropEditor() {
   const { cells } = frameGeometry(layouts[state.layout]);
   cropSlots.querySelectorAll("button").forEach((button, index) => {
     const cell = cells[index];
-    button.style.borderRadius = `${100 * Math.min(cell.width, cell.height) * theme.radius / cell.width}% / ${100 * Math.min(cell.width, cell.height) * theme.radius / cell.height}%`;
+    const radius = activeStrip() ? 0 : Math.min(cell.width, cell.height) * theme.radius;
+    button.style.borderRadius = `${100 * radius / cell.width}% / ${100 * radius / cell.height}%`;
     button.setAttribute("aria-pressed", state.selected === index);
     button.disabled = state.busy;
   });
@@ -494,34 +560,39 @@ zoomInput.addEventListener("input", () => editSelectedCrop({ zoom: Number(zoomIn
 function render(target, showGuides) {
   const frame = frameGeometry(layouts[state.layout]);
   const { width, height, footer, cells } = frame;
-  const color = colors[state.color];
+  const strip = activeStrip();
+  const color = strip ? (colors[state.stripColor] ?? strip) : colors[state.color];
   const { background, ink } = color;
   const theme = frameThemes[state.theme];
   const context = target.getContext("2d");
   const sample = state.photos.length === 0 ? state.demo : null;
   const scale = target.width / width;
   context.setTransform(scale, 0, 0, target.height / height, 0, 0);
-  context.fillStyle = background;
-  context.fillRect(0, 0, width, height);
+  if (strip) {
+    stripPaper(context, strip, frame, color);
+  } else {
+    context.fillStyle = background;
+    context.fillRect(0, 0, width, height);
+  }
   context.imageSmoothingQuality = "high";
 
+  let selectedPath;
   cells.forEach((cell, index) => {
     const { x, y, width: cellWidth, height: cellHeight } = cell;
     const uploaded = state.photos[index];
+    const slot = strip ? stripCellPath(strip, cell, index) : new Path2D();
+    if (!strip) slot.roundRect(x, y, cellWidth, cellHeight, Math.min(cellWidth, cellHeight) * theme.radius);
     context.save();
-    context.beginPath();
-    context.roundRect(x, y, cellWidth, cellHeight, Math.min(cellWidth, cellHeight) * theme.radius);
-    context.clip();
-    context.fillStyle = showGuides ? `${ink}25` : background;
-    if (uploaded || sample) context.fillStyle = background;
-    context.fillRect(x, y, cellWidth, cellHeight);
+    context.clip(slot);
+    context.fillStyle = strip?.fill ?? (showGuides && !uploaded && !sample ? `${ink}25` : background);
+    context.fill(slot);
     if (uploaded || sample) {
       const photo = uploaded?.image ?? sample;
       const source = uploaded ? photoSource(photo) : sampleSource(photo, index);
       const { destination } = photoPlacement(source, cell, uploaded?.crop);
       paintFilteredPhoto(context, state.filter, photo, source, destination, cell);
     } else if (showGuides) {
-      context.fillStyle = ink;
+      context.fillStyle = strip ? "#3b3850" : ink;
       context.globalAlpha = .85;
       context.textAlign = "center";
       context.textBaseline = "middle";
@@ -530,10 +601,27 @@ function render(target, showGuides) {
       context.globalAlpha = 1;
     }
     context.restore();
+    if (strip) {
+      strokeStripCell(context, strip, slot);
+      if (showGuides && uploaded && index === state.selected) selectedPath = slot;
+    }
   });
 
-  drawFrameDetails(context, theme, frame, color);
   const text = caption.value.trim();
+  if (strip) {
+    stripArt(context, strip, frame, color, text);
+    if (selectedPath) {
+      context.strokeStyle = "#ffffff";
+      context.lineWidth = 24;
+      context.stroke(selectedPath);
+      context.strokeStyle = "#a8172e";
+      context.lineWidth = 12;
+      context.stroke(selectedPath);
+    }
+    return;
+  }
+
+  drawFrameDetails(context, theme, frame, color);
   const footerCenter = height - footer * .51;
   context.fillStyle = ink;
   if (text) {
@@ -551,10 +639,14 @@ function requestPreview() {
   if (previewFrame) return;
   previewFrame = requestAnimationFrame(() => {
     previewFrame = 0;
-    const { id, width, height, label, columns } = layouts[state.layout];
+    const layout = layouts[state.layout];
+    const { id, label, columns } = layout;
+    const { width, height } = frameGeometry(layout);
+    const strip = activeStrip();
     const maxWidth = Math.min(stage.clientWidth * .72, columns === 1 ? 205 : 340);
     const fit = Math.min(maxWidth, (stage.clientHeight - 73) * width / height);
     const density = Math.min(devicePixelRatio || 1, 2);
+    printStack.classList.toggle("is-strip-template", Boolean(strip));
     printStack.style.setProperty("--print-width", `${fit}px`);
     const canvasWidth = Math.max(1, Math.round(fit * density));
     const canvasHeight = Math.max(1, Math.round(canvasWidth * height / width));
@@ -563,7 +655,7 @@ function requestPreview() {
     render(canvas, true);
     get("output-details").textContent = `PNG · ${width} × ${height} px`;
     get("preview-mode").textContent = state.photos.length ? `${Math.min(state.photos.length, getCapacity())} / ${getCapacity()} ảnh` : state.demo ? "Ảnh mẫu" : "Khung trống";
-    canvas.setAttribute("aria-label", `Xem trước ảnh photobooth ${label}, ${get("preview-mode").textContent}`);
+    canvas.setAttribute("aria-label", `Xem trước ảnh photobooth ${strip ? `${strip.label}, ` : ""}${label}, ${get("preview-mode").textContent}`);
     canvas.dataset.layout = id;
     updateDownload();
   });
@@ -580,7 +672,9 @@ download.addEventListener("click", async () => {
   setStatus("download-feedback", "");
   updateDownload();
   try {
-    const { id, width, height } = layouts[state.layout];
+    const layout = layouts[state.layout];
+    const { width, height } = frameGeometry(layout);
+    const design = activeStrip();
     const output = document.createElement("canvas");
     output.width = width;
     output.height = height;
@@ -590,7 +684,7 @@ download.addEventListener("click", async () => {
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `photobooth-${id}.png`;
+    link.download = `photobooth-${layout.id}${design ? `-${design.id}` : ""}.png`;
     document.body.append(link);
     link.click();
     link.remove();
@@ -605,12 +699,14 @@ download.addEventListener("click", async () => {
 });
 
 caption.addEventListener("input", () => {
+  state.customCaption = true;
   setStatus("download-feedback", "");
   requestPreview();
 });
 get("help-open").addEventListener("click", () => get("help-dialog").showModal());
 new ResizeObserver(requestPreview).observe(stage);
 updateFrameSamples();
+updateStripSamples();
 updateUploads();
 requestPreview();
 
@@ -629,6 +725,7 @@ async function demoSource() {
 
 demoSource().then(loadImage).then((image) => {
   state.demo = image;
+  updateStripSamples();
   updateFilterSamples();
   requestPreview();
 }).catch(() => requestPreview());
